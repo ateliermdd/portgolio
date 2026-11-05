@@ -615,6 +615,19 @@ document.addEventListener('DOMContentLoaded', () => {
                 'projets/posters/09.webp'
             ]
         },
+        extranails: {
+            title: 'EXTRANAILS',
+            desc_fr: 'A creative shoot for CCGRIF, exploring nail art through a playful visual approach. Art direction and photography.',
+            desc_en: 'A creative shoot for CCGRIF, exploring nail art through a playful visual approach. Art direction and photography.',
+            assets: [
+                'projets/nails/nails01.webp',
+                'projets/nails/nails02.webp',
+                'projets/nails/nails03.webp',
+                'projets/nails/nails04.webp',
+                'projets/nails/nails05.webp',
+                'projets/nails/nails06.webp'
+            ]
+        },
         jardin_des_exilees: {
             title: 'JARDIN DES EXILÉES',
             desc_fr: 'Fashion editorial inspired by the Pre-Raphaelites, placing a Rif woman at the heart of a romantic, ethereal world, displaced from its original era into the present. A meeting of heritage and exile, reimagining the place of women within artistic imaginaries.',
