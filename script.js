@@ -195,39 +195,66 @@ document.addEventListener('DOMContentLoaded', () => {
                 track.insertBefore(items[i].cloneNode(true), track.firstChild);
             }
 
-            // Calcul de la largeur d'une seule série de projets
-            let originalWidth = track.scrollWidth / 3;
-            if (originalWidth > 0) {
-                // Se positionner au début du Set 2 (le set du milieu)
-                strip.scrollLeft = originalWidth;
-            }
+            // Mobile (≤768px, même seuil que le CSS) : bande verticale ; au-delà : bande horizontale.
+            // Toute la logique de défilement passe par ces fonctions pour agir sur le bon axe.
+            const verticalQuery = window.matchMedia('(max-width: 768px)');
+            const isVertical = () => verticalQuery.matches;
+            const getScrollPos = () => (isVertical() ? strip.scrollTop : strip.scrollLeft);
+            const setScrollPos = (value) => {
+                if (isVertical()) strip.scrollTop = value;
+                else strip.scrollLeft = value;
+            };
+            const getSetLength = () => (isVertical() ? track.scrollHeight : track.scrollWidth) / 3;
+            const getMaxScroll = () => (isVertical()
+                ? strip.scrollHeight - strip.clientHeight
+                : strip.scrollWidth - strip.clientWidth);
 
-            // Mettre à jour en cas de redimensionnement de l'écran (ex. rotation mobile)
+            // Longueur d'une seule série de projets (largeur ou hauteur selon l'axe)
+            let originalLength = 0;
+            let wasVertical = isVertical();
+            const goToMiddleSet = () => {
+                originalLength = getSetLength();
+                if (originalLength > 0) {
+                    // Se positionner au début du Set 2 (le set du milieu)
+                    setScrollPos(originalLength);
+                }
+            };
+            goToMiddleSet();
+
+            // Au redimensionnement, on ne repositionne que si la bande change d'orientation (ex. rotation
+            // du téléphone) ou de longueur : sur iPhone, la barre de Safari qui s'affiche ou se masque
+            // déclenche des "resize" qui ne doivent pas faire sauter le défilement
             window.addEventListener('resize', () => {
-                originalWidth = track.scrollWidth / 3;
-                if (originalWidth > 0) {
-                    strip.scrollLeft = originalWidth;
+                const axisChanged = isVertical() !== wasVertical;
+                if (axisChanged) {
+                    wasVertical = isVertical();
+                    strip.scrollLeft = 0;
+                    strip.scrollTop = 0;
+                }
+                if (axisChanged || Math.abs(getSetLength() - originalLength) > 1) {
+                    goToMiddleSet();
                 }
             });
 
             // 3. Gestion du rebouclage infini lors du scroll (conserve l'utilisateur dans le Set 2)
-            // Le seuil se base sur les bornes natives réelles du scroll (0 et scrollWidth - clientWidth)
-            // plutôt que sur de simples multiples de originalWidth : quand le viewport est large,
+            // Le seuil se base sur les bornes natives réelles du scroll (0 et la position maximale)
+            // plutôt que sur de simples multiples de originalLength : quand le viewport est grand,
             // ces multiples peuvent dépasser la limite de scroll réelle et devenir inatteignables,
-            // ce qui bloquait le rebouclage côté droit.
+            // ce qui bloquait le rebouclage. La marge de 1px absorbe les positions décimales.
             strip.addEventListener('scroll', () => {
-                if (originalWidth <= 0) return;
-                const maxScroll = strip.scrollWidth - strip.clientWidth;
-                if (strip.scrollLeft >= maxScroll) {
-                    strip.scrollLeft -= originalWidth;
-                } else if (strip.scrollLeft <= 0) {
-                    strip.scrollLeft += originalWidth;
+                if (originalLength <= 0) return;
+                const position = getScrollPos();
+                if (position >= getMaxScroll() - 1) {
+                    setScrollPos(position - originalLength);
+                } else if (position <= 0) {
+                    setScrollPos(position + originalLength);
                 }
             });
 
             // 4. Interaction de drag (glissement) manuel (clic gauche)
             let isDown = false;
-            let startX;
+            let startPoint;
+            const getPointer = (e) => (isVertical() ? e.pageY : e.pageX);
             let totalWalk = 0;
             let isDragging = false;
             let isUserInteracting = false;
@@ -249,7 +276,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 if (e.button !== 0) return; // Clic gauche uniquement
                 isDown = true;
                 isDragging = false;
-                startX = e.pageX;
+                startPoint = getPointer(e);
                 totalWalk = 0;
                 handleUserInteraction();
             });
@@ -265,14 +292,14 @@ document.addEventListener('DOMContentLoaded', () => {
             strip.addEventListener('mousemove', (e) => {
                 if (!isDown) return;
                 e.preventDefault();
-                const x = e.pageX;
-                const deltaX = (x - startX) * 1.5;
-                startX = x;
-                totalWalk += Math.abs(deltaX);
+                const point = getPointer(e);
+                const delta = (point - startPoint) * 1.5;
+                startPoint = point;
+                totalWalk += Math.abs(delta);
                 if (totalWalk > 10) {
                     isDragging = true;
                 }
-                strip.scrollLeft -= deltaX;
+                setScrollPos(getScrollPos() - delta);
                 handleUserInteraction();
             });
 
@@ -286,7 +313,12 @@ document.addEventListener('DOMContentLoaded', () => {
             }, true); // Phase de capture indispensable
 
             // 5. Support du scroll vertical de la souris pour naviguer horizontalement
+            // (en bande verticale, le défilement natif suffit : on suspend seulement l'auto-scroll)
             strip.addEventListener('wheel', (e) => {
+                if (isVertical()) {
+                    handleUserInteraction();
+                    return;
+                }
                 if (e.deltaY !== 0 && e.deltaX === 0) {
                     e.preventDefault();
                     strip.scrollLeft += e.deltaY;
@@ -298,15 +330,28 @@ document.addEventListener('DOMContentLoaded', () => {
             strip.addEventListener('touchstart', handleUserInteraction, { passive: true });
             strip.addEventListener('touchmove', handleUserInteraction, { passive: true });
 
-            // 7. Auto-scroll (actif uniquement sur Mobile)
-            const autoScroll = () => {
-                const isMobile = window.innerWidth <= 768;
-                if (isMobile && !isDown && !isUserInteracting) {
-                    strip.scrollLeft += 1.5; // Vitesse de défilement sur mobile
+            // 7. Auto-scroll (actif uniquement sur Mobile, donc en vertical)
+            // La vitesse est exprimée en pixels par seconde : elle ne dépend pas du rafraîchissement de
+            // l'écran. La distance est cumulée puis appliquée par pixels entiers, car un navigateur peut
+            // arrondir les positions de scroll décimales.
+            const AUTO_SCROLL_SPEED = 50; // px/seconde (une vignette de 180px en 3,6s). Plus petit = plus lent
+            let lastFrameTime = null;
+            let pendingDistance = 0;
+            const autoScroll = (time) => {
+                // Plafond de 100ms : évite un saut quand on revient sur l'onglet
+                const elapsed = lastFrameTime === null ? 0 : Math.min(time - lastFrameTime, 100);
+                lastFrameTime = time;
+                if (isVertical() && !isDown && !isUserInteracting) {
+                    pendingDistance += AUTO_SCROLL_SPEED * elapsed / 1000;
+                    const step = Math.floor(pendingDistance);
+                    if (step >= 1) {
+                        pendingDistance -= step;
+                        setScrollPos(getScrollPos() + step);
+                    }
                 }
                 requestAnimationFrame(autoScroll);
             };
-            autoScroll();
+            requestAnimationFrame(autoScroll);
         }
 
         if (strip) {
@@ -317,40 +362,6 @@ document.addEventListener('DOMContentLoaded', () => {
             strip.addEventListener('mouseleave', () => {
                 if (cursor) cursor.classList.remove('project-hover');
             });
-        }
-
-        // --- Indice "SWIPE" (mobile uniquement) ---
-        // Apparaît 1,2s après la fin de l'intro, disparaît dès qu'un vrai swipe est détecté sur le strip,
-        // et ne réapparaît plus ensuite (mémorisé pour la session).
-        const swipeHint = document.getElementById('swipe-hint');
-        if (swipeHint && strip && window.innerWidth <= 768 && !sessionStorage.getItem('swipeHintShown')) {
-            const revealTimer = setTimeout(() => {
-                swipeHint.classList.add('visible');
-            }, 1200);
-
-            let swipeStartX = null;
-
-            const dismissSwipeHint = () => {
-                swipeHint.classList.remove('visible');
-                sessionStorage.setItem('swipeHintShown', 'true');
-                clearTimeout(revealTimer);
-                strip.removeEventListener('touchstart', onSwipeTouchStart);
-                strip.removeEventListener('touchmove', onSwipeTouchMove);
-            };
-
-            function onSwipeTouchStart(e) {
-                swipeStartX = e.touches[0].clientX;
-            }
-
-            function onSwipeTouchMove(e) {
-                if (swipeStartX === null) return;
-                if (Math.abs(e.touches[0].clientX - swipeStartX) > 15) {
-                    dismissSwipeHint();
-                }
-            }
-
-            strip.addEventListener('touchstart', onSwipeTouchStart, { passive: true });
-            strip.addEventListener('touchmove', onSwipeTouchMove, { passive: true });
         }
 
         // --- Navigation par clic (curseur directionnel) : fait défiler le strip ---
