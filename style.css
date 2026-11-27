@@ -484,8 +484,8 @@ body.project-open .main-logo {
 
 .project-track {
     display: flex;
-    gap: 10px;
-    padding-right: 20px;
+    gap: 0; /* Vignettes collées les unes aux autres */
+    padding-right: 0; /* Aucun blanc au raccord de la boucle infinie */
     height: 100%;
     align-items: flex-end;
     flex-shrink: 0;
