@@ -50,11 +50,7 @@ body.project-open {
     overflow: hidden;
 }
 
-/* Masquer l'expertise-list et le strip quand un projet est ouvert */
-body.project-open .expertise-list {
-    display: none !important;
-}
-
+/* Masquer le strip quand un projet est ouvert */
 body.project-open .project-strip {
     opacity: 0;
     pointer-events: none; /* Désactive les clics sur les éléments invisibles */
@@ -347,13 +343,6 @@ body.is-info .cursor-follower {
     will-change: transform;
 }
 
-/* Masquer l'expertise list sur mobile uniquement pour l'index */
-@media (max-width: 768px) {
-    body:not(.is-info):not(.is-gallery) .expertise-list {
-        display: none;
-    }
-}
-
 .expertise-list span {
     display: inline-block;
     /* mix-blend-mode est appliqué sur le parent, pas besoin de le répéter ici */
@@ -363,10 +352,6 @@ body.is-info .cursor-follower {
 @keyframes expertise-marquee {
     from { transform: translateY(-50%) translateX(0); }
     to { transform: translateY(-50%) translateX(-50%); }
-}
-
-body.is-info .expertise-list {
-    display: none;
 }
 
 /* --- Hero / Logo --- */
