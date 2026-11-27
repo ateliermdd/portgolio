@@ -48,9 +48,15 @@ document.addEventListener('DOMContentLoaded', () => {
             if (preloaderImg) preloaderImg.classList.add('preloader-visible');
         }, 20);
 
-        // Reste affiché le temps du chargement/de l'intro, puis fondu de sortie en transparence
-        // (fond + logo ensemble) pour laisser apparaître le site progressivement en dessous
-        setTimeout(() => {
+        // Fondu de sortie en transparence (fond + logo ensemble) pour laisser apparaître le site
+        // progressivement en dessous
+        let preloaderTimer = null;
+        let preloaderExitStarted = false;
+        const exitPreloader = () => {
+            // Une seule sortie possible (clic OU fin du décompte), sinon le site s'initialiserait deux fois
+            if (preloaderExitStarted) return;
+            preloaderExitStarted = true;
+            clearTimeout(preloaderTimer);
             preloader.classList.add('preloader-fade-out');
 
             setTimeout(() => {
@@ -58,7 +64,13 @@ document.addEventListener('DOMContentLoaded', () => {
                 document.body.classList.remove('preloading');
                 initPage();
             }, FADE_OUT_MS);
-        }, FADE_IN_MS + HOLD_MS);
+        };
+
+        // Reste affiché le temps du chargement/de l'intro, puis sort automatiquement
+        preloaderTimer = setTimeout(exitPreloader, FADE_IN_MS + HOLD_MS);
+
+        // Un clic (ou un toucher sur mobile) quitte l'intro sans attendre la fin du décompte
+        preloader.addEventListener('click', exitPreloader);
 
         // Set the flag in sessionStorage so it doesn't show again
         sessionStorage.setItem('preloaderShown', 'true');

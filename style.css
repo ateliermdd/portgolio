@@ -513,6 +513,16 @@ body.project-open .main-logo {
     object-fit: cover;
 }
 
+/* Desktop : la bande de projets est placée au centre de la page (mobile/tablette : elle reste en bas).
+   Le strip fait 250px et les vignettes (180px) sont alignées sur son bord inférieur :
+   leur milieu se trouve donc à 70px + 90px = 160px du haut du strip. */
+@media (min-width: 1025px) {
+    .project-strip {
+        top: calc(50% - 160px);
+        bottom: auto;
+    }
+}
+
 @media (max-width: 768px) {
     .project-item {
         opacity: 0.9;
