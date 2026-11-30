@@ -12,7 +12,7 @@
     font-style: italic;
 }
 
-/* ABC Gaisyr (Dinamo) : légendes des projets.
+/* ABC Gaisyr (Dinamo) : légendes des projets + texte de la page INFO.
    ATTENTION : le fichier actuel est une version d'essai non licenciée. Avant de la mettre en ligne,
    acheter la licence web et remplacer ce fichier par la version fournie par Dinamo. */
 @font-face {
@@ -72,6 +72,21 @@ body.project-open .project-strip {
 body.is-info {
     height: 100vh;
     overflow: hidden;
+
+    /* Réglages typographiques de la page INFO.
+       Toutes les listes suivent la même grille de lignes (--info-line) :
+       une ligne vide sépare les blocs, et les colonnes restent alignées entre elles. */
+    --info-font: 'gaisyr', serif;
+    --info-size: 15px;
+    --info-line: 20px;
+    --info-tracking: 0.005em;
+}
+
+@media (max-width: 768px) {
+    body.is-info {
+        --info-size: 13px;
+        --info-line: 17px;
+    }
 }
 
 /* --- SITE FOOTER --- */
@@ -794,38 +809,39 @@ body.is-info .hero {
 .info-right-content-wrapper {
     grid-column: 2;
     display: grid;
-    grid-template-columns: repeat(4, 1fr); /* 4 colonnes pour le texte */
-    gap: 30px;
+    grid-template-columns: repeat(4, minmax(0, 1fr)); /* 4 colonnes strictement égales */
+    column-gap: clamp(24px, 2.8vw, 56px);
     padding: 100px 40px;
     overflow-y: auto; /* Allow scrolling if content overflows */
     height: 100vh; /* Ensure it takes full height */
     text-align: left; /* Justifié à gauche */
     align-items: start;
+    align-content: start; /* Les rangées ne s'étirent pas quand la page est haute (mobile/tablette) */
 }
 
 /* Section Approach */
 .approach-section {
     grid-column: 1; /* Première colonne */
-    margin-bottom: 40px;
 }
 
 .approach-text {
-    font-family: 'europagroshop-dembol', serif;
+    font-family: var(--info-font);
     /* Taille fluide unique : 18px en mobile (≤375px) jusqu'à 20px en desktop (≥1025px),
        interpolée automatiquement entre les deux (plus de valeur "coincée" sur tablette) */
     font-size: clamp(18px, 16.8px + 0.31vw, 20px);
-    line-height: 1.3;
+    line-height: 1.25;
     max-width: none;
     margin: 0;
     text-transform: none !important;
-     letter-spacing: 0.08em;
+    letter-spacing: var(--info-tracking);
 }
 
 @media (min-width: 1025px) {
     /* Compense l'espacement au-dessus du texte pour l'aligner avec EXPERIENCES/CLIENTS/EXHIBITIONS
-       (pertinent uniquement dans la mise en page en ligne du Desktop) */
+       (pertinent uniquement dans la mise en page en ligne du Desktop) :
+       le haut des majuscules est au même niveau que celui des titres */
     .approach-text {
-        margin-top: -2.5px;
+        margin-top: -4px;
     }
 }
 
@@ -835,7 +851,7 @@ body.is-info .hero {
     font-size: 10.8px; /* Réduit de 0.3pt */
     text-transform: uppercase;
     letter-spacing: 0.2em; /* Adjusted letter spacing */
-    margin-bottom: 20px; /* Marge identique pour toutes les sections */
+    margin-bottom: var(--info-line); /* Marge identique pour toutes les sections */
     color: var(--text-color);
     opacity: 1;
     line-height: 1;
@@ -847,7 +863,7 @@ body.is-info .hero {
     background: none;
     border: none;
     padding: 0;
-    margin-top: 20px;
+    margin-top: calc(var(--info-line) * 1.5);
     color: var(--text-color);
     font-family: 'europagroshop-dembol', serif;
     font-size: 12.6px; /* Réduit de 0.3pt */
@@ -896,18 +912,16 @@ body.show-more-info div.col-clients.togglable-content {
     grid-column: 4; /* Aligné sous l'approche dans la colonne 1 */
 }
 
+/* Titres de partie des clients : même typo que le texte courant, en italique.
+   Pas de fichier italique : le navigateur incline lui-même la version romaine. */
 .client-subtitle{
-    font-family: 'europagroshop-dembol', serif;
-    font-size: 12.6px; /* Réduit de 0.3pt */
-    opacity: 30%; /* Keep opacity */
-    color: rgba(0, 0, 0, 0.817); /* Keep color */
-    line-height: 1.1;
-    letter-spacing: 0.09em;
-    margin-bottom: 2px;
-}
-
-.spacer-top {
-    margin-top: 10px;
+    font-family: var(--info-font);
+    font-size: var(--info-size);
+    font-style: italic;
+    font-weight: normal; /* Empêche le faux gras appliqué par défaut aux titres h4 */
+    color: rgba(0, 0, 0, 0.4);
+    line-height: var(--info-line);
+    letter-spacing: var(--info-tracking);
 }
 
 .clean-list {
@@ -918,22 +932,82 @@ body.show-more-info div.col-clients.togglable-content {
 }
 
 .clean-list li {
-    font-family: 'europagroshop-dembol', serif;
-    font-size: 12.6px; /* Réduit de 0.3pt */
-    line-height: 1.3; /* Reduced line height */
-    letter-spacing: 0.09em;
-    margin-bottom: 2px; /* Adjusted margin */
+    font-family: var(--info-font);
+    font-size: var(--info-size);
+    line-height: var(--info-line);
+    letter-spacing: var(--info-tracking);
+    text-wrap: balance; /* Si une ligne doit passer à la suivante, évite de laisser un mot seul */
+}
+
+/* Séparation des blocs : toujours une ligne vide
+   (entre deux expériences, deux familles de clients, deux expositions) */
+.experience-section .clean-list + .clean-list,
+.clean-list + .client-subtitle,
+.exhibitions-section li + li {
+    margin-top: var(--info-line);
+}
+
+/* --- Desktop : colonnes aux proportions de la maquette, pour un ensemble équilibré.
+   Clients (textes courts) est plus étroite, Exhibitions (textes longs) plus large. --- */
+@media (min-width: 1025px) {
+    .info-right-content-wrapper {
+        /* 172px = largeur minimale pour garder « Musée de l'Immigration » sur une ligne */
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(172px, 0.8fr) minmax(0, 1.22fr);
+        column-gap: clamp(24px, 2.2vw, 56px);
+    }
+
+    /* Chaque exposition tient sur une ligne avec son année (retour à la ligne gardé sur mobile/tablette) */
+    .exhibitions-section li br {
+        display: none;
+    }
+}
+
+/* --- Tablette : l'intro sur toute la largeur, puis 3 colonnes (au lieu de 4 colonnes trop étroites) --- */
+@media (min-width: 769px) and (max-width: 1024px) {
+    .info-right-content-wrapper {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        row-gap: calc(var(--info-line) * 2);
+        padding-left: 30px;
+        padding-right: 30px;
+    }
+
+    .approach-section {
+        grid-column: 1 / -1;
+    }
+
+    .approach-text {
+        max-width: 28em; /* Longueur de ligne confortable */
+    }
+
+    .experience-section {
+        grid-column: 1;
+    }
+
+    .col-clients {
+        grid-column: 2;
+    }
+
+    .exhibitions-section {
+        grid-column: 3;
+    }
 }
 
 /* --- Responsive Mobile --- */
 @media (max-width: 768px) {
+    /* Bandeau blanc en haut : au défilement, le texte (et l'image) passent dessous
+       au lieu de se superposer au logo et au menu */
+    body.is-info .site-header {
+        height: 56px;
+        background-color: var(--bg-color);
+    }
+
     .info-grid {
         grid-template-columns: 35vw 1fr; /* Maintain split layout */
     }
 
     .info-right-content-wrapper {
-        grid-template-columns: repeat(2, 1fr); /* Passage du texte en 2 colonnes */
-        gap: 40px 20px; /* Espacement vertical et horizontal */
+        grid-template-columns: repeat(2, minmax(0, 1fr)); /* Passage du texte en 2 colonnes */
+        gap: calc(var(--info-line) * 2) 16px; /* Espacement vertical et horizontal */
         padding: 80px 15px; /* Réduction du padding pour les petits écrans */
         overflow-x: hidden; /* Sécurité anti-scroll horizontal */
         width: 100%;
@@ -941,7 +1015,6 @@ body.show-more-info div.col-clients.togglable-content {
 
     .approach-section {
         grid-column: 1 / -1; /* Pleine largeur : occupe les 2 colonnes avant "Less Info" */
-        margin-bottom: 0; /* On laisse le gap de la grille gérer l'espace */
     }
 
     .experience-section {
@@ -969,7 +1042,14 @@ body.show-more-info div.col-clients.togglable-content {
 
     .info-right-content-wrapper {
         /* Ajustement du padding-bottom pour laisser de la place au footer fixe */
-        padding: 80px 15px 60px 15px; 
+        padding: 80px 15px 60px 15px;
+    }
+}
+
+/* Très petits écrans : titres un peu moins espacés pour qu'« EXHIBITIONS » tienne sur une ligne */
+@media (max-width: 360px) {
+    .list-title {
+        letter-spacing: 0.1em;
     }
 }
 
