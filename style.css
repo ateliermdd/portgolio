@@ -58,18 +58,10 @@ body.project-open .project-strip {
 }
 
 /* --- État INFO --- */
+/* Mêmes couleurs que le reste du site (fond blanc, texte noir), définies dans :root */
 body.is-info {
-    --bg-color: #131211;     /* Fond sombre */
-    --text-color: #ffffff;   /* Texte doré */
-    --header-link-color: var(--text-color); /* Les liens du header utilisent la couleur du texte de la page */
-    --header-link-hover-color: #ffffff;    /* Force le hover en blanc pour éviter le noir */
     height: 100vh;
     overflow: hidden;
-}
-
-/* Force la couleur jaune pour le bouton GALLERY sur la page Info */
-body.is-info .nav-left .nav-item {
-    color: #474747;
 }
 
 /* --- SITE FOOTER --- */
@@ -85,12 +77,11 @@ body.is-info .nav-left .nav-item {
     text-align: center;
     text-transform: none;
     pointer-events: none; /* Permet de cliquer sur le contenu situé derrière */
-    color: #000; /* Par défaut pour index et gallery */
+    color: #000;
     transition: color 0.3s ease;
 }
 
-/* Adaptation du contraste selon la page ou l'état */
-body.is-info .site-footer { color: #fff; }
+/* Adaptation selon la page ou l'état */
 @media (max-width: 768px) {
     body.is-info .site-footer {
         display: none;
@@ -796,7 +787,7 @@ body.is-info .hero {
     text-transform: uppercase;
     letter-spacing: 0.2em; /* Adjusted letter spacing */
     margin-bottom: 20px; /* Marge identique pour toutes les sections */
-    color: #ffffff;
+    color: var(--text-color);
     opacity: 1;
     line-height: 1;
     white-space: nowrap;
@@ -808,7 +799,7 @@ body.is-info .hero {
     border: none;
     padding: 0;
     margin-top: 20px;
-    color: #fcff5e;
+    color: var(--text-color);
     font-family: 'europagroshop-dembol', serif;
     font-size: 12.6px; /* Réduit de 0.3pt */
     letter-spacing: 0.1em;
@@ -860,7 +851,7 @@ body.show-more-info div.col-clients.togglable-content {
     font-family: 'europagroshop-dembol', serif;
     font-size: 12.6px; /* Réduit de 0.3pt */
     opacity: 30%; /* Keep opacity */
-    color: rgba(255, 255, 255, 0.817); /* Keep color */
+    color: rgba(0, 0, 0, 0.817); /* Keep color */
     line-height: 1.1;
     letter-spacing: 0.09em;
     margin-bottom: 2px;
