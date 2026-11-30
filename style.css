@@ -1063,8 +1063,11 @@ body.show-more-info div.col-clients.togglable-content {
     }
 
     .info-right-content-wrapper {
-        /* Ajustement du padding-bottom pour laisser de la place au footer fixe */
-        padding: 80px 15px 60px 15px;
+        /* Haut : l'intro démarre au milieu de l'écran (moins les 10px de décalage de la grille).
+           svh = hauteur réellement visible sur iPhone avec la barre Safari ; vh en secours.
+           Bas : place pour le footer fixe */
+        padding: calc(50vh - 10px) 15px 60px 15px;
+        padding-top: calc(50svh - 10px);
     }
 }
 
