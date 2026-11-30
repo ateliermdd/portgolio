@@ -947,13 +947,35 @@ body.show-more-info div.col-clients.togglable-content {
     margin-top: var(--info-line);
 }
 
-/* --- Desktop : colonnes aux proportions de la maquette, pour un ensemble équilibré.
-   Clients (textes courts) est plus étroite, Exhibitions (textes longs) plus large. --- */
+/* --- Desktop : ordre Intro | Clients | Experiences | Exhibitions (mobile/tablette : ordre inchangé).
+   Largeurs adaptées au contenu : Clients (textes courts) plus étroite, Exhibitions plus large. --- */
 @media (min-width: 1025px) {
     .info-right-content-wrapper {
         /* 172px = largeur minimale pour garder « Musée de l'Immigration » sur une ligne */
-        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(172px, 0.8fr) minmax(0, 1.22fr);
+        grid-template-columns: minmax(0, 1fr) minmax(172px, 0.76fr) minmax(0, 1.06fr) minmax(0, 1.22fr);
         column-gap: clamp(24px, 2.2vw, 56px);
+    }
+
+    /* grid-row: 1 garde les quatre colonnes sur la même rangée malgré l'échange */
+    .approach-section,
+    .col-clients,
+    .experience-section,
+    .exhibitions-section {
+        grid-row: 1;
+    }
+
+    .col-clients {
+        grid-column: 2;
+    }
+
+    .experience-section {
+        grid-column: 3;
+    }
+
+    /* Sur grand écran, donne à l'intro le même vide à droite qu'entre les autres colonnes
+       (rien en dessous de 1200px, où la colonne est déjà étroite) */
+    .approach-text {
+        padding-right: clamp(0px, 10vw - 120px, 24px);
     }
 
     /* Chaque exposition tient sur une ligne avec son année (retour à la ligne gardé sur mobile/tablette) */
