@@ -364,6 +364,41 @@ document.addEventListener('DOMContentLoaded', () => {
             });
         }
 
+        // --- Légende des projets (Desktop) ---
+        // Affiche la légende (data-caption) de la vignette survolée, toujours au même emplacement.
+        const projectCaption = document.getElementById('project-caption');
+        if (projectCaption && strip) {
+            if (document.fonts) document.fonts.load('12px gaisyr'); // typo prête dès le premier survol
+
+            let pointer = null; // position de la souris tant qu'elle est sur la bande
+
+            const showCaptionFor = (element) => {
+                const item = element ? element.closest('.project-item') : null;
+                const text = item ? item.dataset.caption : '';
+                if (text) projectCaption.textContent = text; // le texte reste en place pendant le fondu de sortie
+                projectCaption.classList.toggle('visible', Boolean(text));
+            };
+
+            strip.addEventListener('mouseover', (e) => showCaptionFor(e.target));
+            strip.addEventListener('mousemove', (e) => {
+                pointer = { x: e.clientX, y: e.clientY };
+            });
+            strip.addEventListener('mouseleave', () => {
+                pointer = null;
+                showCaptionFor(null);
+            });
+            // Quand la bande défile sous une souris immobile (molette), la légende suit la nouvelle vignette
+            strip.addEventListener('scroll', () => {
+                if (pointer) showCaptionFor(document.elementFromPoint(pointer.x, pointer.y));
+            });
+            // Clic sur une vignette : le projet s'ouvre, la légende ne doit pas rester à sa fermeture
+            strip.addEventListener('click', (e) => {
+                if (!e.target.closest('.project-item')) return;
+                pointer = null;
+                showCaptionFor(null);
+            });
+        }
+
         // --- Navigation par clic (curseur directionnel) : fait défiler le strip ---
         if (strip) {
             document.addEventListener('click', (e) => {
