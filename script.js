@@ -663,6 +663,7 @@ document.addEventListener('DOMContentLoaded', () => {
             desc_en: 'Compilations of original posters, using mixed media for creative results. Production scheduled for September · 2026.',
             assets: [
                 'projets/posters/01.webp',
+                'projets/posters/lunch.webp',
                 'projets/posters/02.webp',
                 'projets/posters/03.webp',
                 'projets/posters/04.webp',
