@@ -1406,6 +1406,30 @@ body.overlay-open .nav-right a[href*="info.html"] {
     }
 }
 
+/* Mobile uniquement : CLOSE ne défile plus avec la page.
+   Il reste fixe au-dessus de tout, calé à droite sur le même bord que INFO (20px),
+   centré en hauteur, dans un petit encart noir. */
+@media (max-width: 768px) {
+    .project-nav-controls .project-close-btn-bottom {
+        position: fixed;
+        top: 50%;
+        right: 20px;
+        transform: translateY(-50%);
+        z-index: 5001;
+        background: #000;
+        color: #fff;
+        padding: 8px 12px;
+        line-height: 1;
+    }
+    /* CLOSE sort de la grille : PREV et NEXT restent sur les colonnes des deux extrémités */
+    .project-nav-controls .project-prev-btn {
+        grid-column: 1;
+    }
+    .project-nav-controls .project-next-btn {
+        grid-column: 3;
+    }
+}
+
 @media (min-width: 1025px) {
     /* Desktop : PREV / CLOSE / NEXT forment un véritable footer fixe en bas de l'overlay,
        indépendant du défilement horizontal des images (typo/taille/couleur inchangées) */
